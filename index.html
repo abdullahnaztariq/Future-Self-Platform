@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Future Self — Letters to the person you are becoming</title>
+<meta name="description" content="Write time-locked, AES-256-GCM encrypted letters to your future self, track goals, and reflect when they arrive.">
+<meta name="theme-color" content="#0D1117">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23D4AF6A'/%3E%3Crect x='9' y='15' width='14' height='10' rx='2.5' fill='%23161922'/%3E%3Cpath d='M12 15v-3a4 4 0 0 1 8 0v3' fill='none' stroke='%23161922' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<noscript><p style="padding:2rem;color:#F3F5F9">Future Self needs JavaScript to encrypt and open your letters.</p></noscript>
+
+<!-- ============ LOGIN / SIGN UP ============ -->
+<div id="auth" class="auth">
+  <section class="panel hero">
+    <svg class="seal" viewBox="0 0 92 92" width="92" height="92" aria-hidden="true">
+      <defs><linearGradient id="waxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D4AF6A"/><stop offset="1" stop-color="#7C5E2A"/></linearGradient></defs>
+      <circle cx="46" cy="46" r="45" fill="rgba(212,175,106,.16)"/>
+      <circle cx="46" cy="46" r="40" fill="url(#waxg)"/>
+      <circle cx="46" cy="46" r="33" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.5"/>
+      <path d="M38 41v-5a8 8 0 0 1 16 0v5" fill="none" stroke="#161922" stroke-width="2.4" stroke-linecap="round"/>
+      <rect x="34" y="40" width="24" height="18" rx="5" fill="#161922"/>
+      <circle cx="46" cy="48" r="2.7" fill="#D4AF6A"/>
+    </svg>
+    <h1 class="brand-title">FUTURE / SELF</h1>
+    <p class="hero-sub">Write letters to the person you are becoming. Time-seal your thoughts today and revisit them when the moment arrives.</p>
+
+    <div class="feature"><b>• AES-256-GCM Encrypted</b><span>Letters and photos are encrypted in your browser using a PBKDF2-derived key.</span></div>
+    <div class="feature"><b>• Time-Lock Sealing</b><span>Once sealed, letters stay unreadable until their scheduled delivery date.</span></div>
+    <div class="feature"><b>• Goals &amp; Reflections</b><span>Track life milestones and write side-by-side replies when letters arrive.</span></div>
+
+    <p class="foot">Local vault: stored encrypted in this browser only</p>
+  </section>
+
+  <section class="panel auth-card">
+    <div class="switcher" role="tablist">
+      <button type="button" id="tab-login" class="btn btn-primary btn-sm" role="tab" aria-selected="true">Log In</button>
+      <button type="button" id="tab-signup" class="btn btn-ghost btn-sm" role="tab" aria-selected="false">Create Account</button>
+    </div>
+
+    <form id="auth-form" novalidate>
+      <label class="lbl" for="f-user">Username</label>
+      <input id="f-user" class="field" type="text" autocomplete="username" maxlength="20" autocapitalize="off" spellcheck="false">
+
+      <label class="lbl" for="f-pass">Password</label>
+      <div class="pw-row">
+        <input id="f-pass" class="field" type="password" autocomplete="current-password">
+        <button type="button" id="toggle-pw" class="btn btn-ghost btn-sm">Show</button>
+      </div>
+
+      <div id="signup-extras" hidden>
+        <div class="meter"><i id="strength-bar"></i></div>
+        <p id="strength-label" class="small muted">Password strength: Enter at least 6 characters</p>
+
+        <label class="lbl" for="f-email">Delivery Email</label>
+        <input id="f-email" class="field" type="email" autocomplete="email">
+
+        <label class="lbl" for="f-backup">Backup Email (optional)</label>
+        <input id="f-backup" class="field" type="email" autocomplete="off">
+      </div>
+
+      <button id="submit-btn" class="btn btn-primary btn-block" type="submit">Log in to Vault</button>
+      <p id="auth-status" class="status small" role="status" aria-live="polite">&nbsp;</p>
+    </form>
+  </section>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="side-top">
+      <div class="side-brand">FUTURE / SELF</div>
+      <div class="user-card">
+        <div class="avatar" id="avatar">?</div>
+        <div class="user-text"><b id="user-name"></b><span id="user-mail" class="small muted"></span></div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Workspace">
+      <div class="nav-hdr">WORKSPACE</div>
+      <button class="nav-btn" data-nav="ALL">All Letters<span class="badge" data-badge="ALL">0</span></button>
+      <button class="nav-btn" data-nav="DRAFT">Drafts<span class="badge" data-badge="DRAFT">0</span></button>
+      <button class="nav-btn" data-nav="SCHEDULED">Scheduled<span class="badge" data-badge="SCHEDULED">0</span></button>
+      <button class="nav-btn" data-nav="SEALED">Sealed Vault<span class="badge" data-badge="SEALED">0</span></button>
+      <button class="nav-btn" data-nav="DELIVERED">Delivered<span class="badge" data-badge="DELIVERED">0</span></button>
+      <div class="nav-hdr gap">INSIGHTS</div>
+      <button class="nav-btn" data-nav="GOALS">Goals Tracker<span class="badge" data-badge="GOALS">0</span></button>
+    </nav>
+
+    <div class="vault-card">
+      <b class="small success">Vault: AES-256-GCM Active</b>
+      <span class="small muted">Email: Local Outbox Only</span>
+      <button id="btn-email" class="btn btn-secondary btn-sm btn-block">Email delivery</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="filters">
+        <label class="search"><span>Search</span><input id="search" type="search" placeholder="Title, body, mood, goals" aria-label="Search letters"></label>
+        <select id="mood-filter" class="field" aria-label="Filter by mood"></select>
+        <select id="sort" class="field" aria-label="Sort letters">
+          <option>Newest First</option><option>Delivery Date</option><option>Title A-Z</option><option>Pinned First</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button id="btn-new" class="btn btn-primary">+ New Letter</button>
+        <button id="btn-outbox" class="btn btn-secondary">Outbox</button>
+        <button id="btn-account" class="btn btn-secondary">Account</button>
+        <button id="btn-logout" class="btn btn-ghost">Log Out</button>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" hidden>
+      <span id="banner-text"></span>
+      <button id="banner-close" class="btn btn-ghost btn-sm">Dismiss</button>
+    </div>
+
+    <section class="kpis" aria-label="Summary">
+      <div class="kpi"><span class="eyebrow">TOTAL LETTERS</span><strong id="kpi-total" style="color:var(--info)">0</strong><span id="kpi-total-sub" class="small muted">&nbsp;</span></div>
+      <div class="kpi"><span class="eyebrow">SEALED CAPSULES</span><strong id="kpi-sealed" style="color:var(--accent)">0</strong><span id="kpi-sealed-sub" class="small muted">&nbsp;</span></div>
+      <div class="kpi"><span class="eyebrow">GOALS ACHIEVED</span><strong id="kpi-goals" style="color:var(--success)">—</strong><div class="meter"><i id="kpi-goals-bar" style="background:var(--success)"></i></div></div>
+      <div class="kpi"><span class="eyebrow">DELIVERED &amp; REPLIES</span><strong id="kpi-delivered" style="color:var(--purple)">0</strong><span id="kpi-delivered-sub" class="small muted">&nbsp;</span></div>
+    </section>
+
+    <section id="view-letters" class="split">
+      <div class="panel list-panel"><ul id="letter-list" class="letter-list"></ul></div>
+      <div id="inspector" class="panel inspector"></div>
+    </section>
+
+    <section id="view-goals" class="panel goals-view" hidden>
+      <div class="goals-head">
+        <h2>Life Goals Across Your Letters</h2>
+        <select id="goal-filter" class="field" aria-label="Filter goals by status">
+          <option>All Statuses</option><option>Achieved</option><option>In progress</option><option>Not reviewed</option><option>Dropped</option>
+        </select>
+      </div>
+      <ul id="goal-list" class="goal-list"></ul>
+      <p class="small dim">Click any goal to open its letter.</p>
+    </section>
+  </main>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
